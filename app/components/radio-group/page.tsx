@@ -152,7 +152,7 @@ export default function Example() {
               </div>
               <code>
                 import {"{"} RadioGroup {"}"} from
-                "@/components/ui/radio-group";
+                &quot;@/components/ui/radio-group&quot;;
               </code>
             </div>
           </section>

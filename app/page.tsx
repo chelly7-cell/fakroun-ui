@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 const components = [
@@ -78,12 +79,12 @@ function Icon({
 
 function Brand() {
   return (
-    <a href="/" className="brand">
+    <Link href="/" className="brand">
       <span className="brand-mark">f</span>
       <span>
         fakroun<span className="brand-accent">.</span>ui
       </span>
-    </a>
+    </Link>
   );
 }
 
@@ -288,8 +289,8 @@ export default function Home() {
               </div>
             ) : (
               <div className="preview-code">
-                <span className="code-muted">// Your next component</span>
-                <p><span className="code-purple">import</span> {"{ Button }"} <span className="code-purple">from</span> <span className="code-green">"@/components/ui/button"</span>;</p>
+                <span className="code-muted">{"// Your next component"}</span>
+                <p><span className="code-purple">import</span> {"{ Button }"} <span className="code-purple">from</span> <span className="code-green">&quot;@/components/ui/button&quot;</span>;</p>
                 <br />
                 <p><span className="code-purple">export default function</span> <span className="code-blue">Example</span>() {"{"}</p>
                 <p className="code-indent"><span className="code-purple">return</span> (</p>
@@ -469,7 +470,7 @@ export default function Home() {
         </div>
 
         <div className="components-more">
-          <span>And we're just getting started.</span>
+          <span>And we&apos;re just getting started.</span>
           <a href="/components">
             Explore the library <Icon name="arrow" size={14} />
           </a>

@@ -105,7 +105,7 @@ export default function Example() {
               </div>
               <code>
                 import {"{"} AspectRatio {"}"} from
-                "@/components/ui/aspect-ratio";
+                &quot;@/components/ui/aspect-ratio&quot;;
               </code>
             </div>
           </section>

@@ -1,0 +1,20 @@
+{
+  "name": "fakroun-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CLI for initializing Fakroun UI and installing components",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "test": "tsc --project tsconfig.tests.json && node --test dist-tests/tests/config-schema.test.js dist-tests/tests/registry-schema.test.js"
+  },
+  "dependencies": {
+    "semver": "^7.8.6"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/semver": "^7.7.1",
+    "typescript": "^5.0.0"
+  }
+}

@@ -140,7 +140,7 @@ export default function Example() {
               <code>
                 import {"{"} Card, CardHeader, CardTitle, CardDescription,
                 CardContent, CardFooter {"}"} from
-                "@/components/ui/card";
+                &quot;@/components/ui/card&quot;;
               </code>
             </div>
           </section>

@@ -242,7 +242,7 @@ export default function DialogPage() {
             </p>
             <div className="dialog-doc-code">
               <span>components/ui/dialog.tsx</span>
-              <code>import {"{ Dialog }"} from "@/components/ui/dialog";</code>
+              <code>import {"{ Dialog }"} from &quot;@/components/ui/dialog&quot;;</code>
             </div>
           </section>
 

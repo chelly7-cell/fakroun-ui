@@ -189,7 +189,7 @@ export default function Example() {
                 </button>
               </div>
               <code>
-                import {"{"} Tabs {"}"} from "@/components/ui/tabs";
+                import {"{"} Tabs {"}"} from &quot;@/components/ui/tabs&quot;;
               </code>
             </div>
           </section>

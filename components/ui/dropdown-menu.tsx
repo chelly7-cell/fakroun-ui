@@ -54,10 +54,13 @@ const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
 
     React.useImperativeHandle(forwardedRef, () => rootRef.current!);
 
-    const updateOpen = (nextOpen: boolean) => {
-      if (!isControlled) setInternalOpen(nextOpen);
-      onOpenChange?.(nextOpen);
-    };
+    const updateOpen = React.useCallback(
+      (nextOpen: boolean) => {
+        if (!isControlled) setInternalOpen(nextOpen);
+        onOpenChange?.(nextOpen);
+      },
+      [isControlled, onOpenChange]
+    );
 
     const enabledItems = React.useMemo(
       () =>
@@ -96,7 +99,7 @@ const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
       return () => {
         document.removeEventListener("pointerdown", handleOutsideClick);
       };
-    }, [isOpen]);
+    }, [isOpen, updateOpen]);
 
     React.useEffect(() => {
       if (isOpen) {

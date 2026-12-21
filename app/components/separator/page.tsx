@@ -96,7 +96,7 @@ export default function Example() {
               </div>
               <code>
                 import {"{"} Separator {"}"} from
-                "@/components/ui/separator";
+                &quot;@/components/ui/separator&quot;;
               </code>
             </div>
           </section>

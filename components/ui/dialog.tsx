@@ -32,6 +32,10 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
+const subscribeToMount = () => () => {};
+const getClientMountSnapshot = () => true;
+const getServerMountSnapshot = () => false;
+
 export function Dialog({
   trigger,
   open,
@@ -49,7 +53,11 @@ export function Dialog({
   overlayClassName = "",
 }: DialogProps) {
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
-  const [mounted, setMounted] = React.useState(false);
+  const mounted = React.useSyncExternalStore(
+    subscribeToMount,
+    getClientMountSnapshot,
+    getServerMountSnapshot
+  );
 
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : internalOpen;
@@ -75,13 +83,10 @@ export function Dialog({
   }, [changeOpen]);
 
   React.useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  React.useEffect(() => {
     if (!isOpen || !mounted) return;
 
     const previousActiveElement = document.activeElement as HTMLElement | null;
+    const triggerElement = triggerRef.current;
     const previousOverflow = document.body.style.overflow;
 
     document.body.style.overflow = "hidden";
@@ -143,7 +148,7 @@ export function Dialog({
       if (previousActiveElement?.isConnected) {
         previousActiveElement.focus();
       } else {
-        triggerRef.current?.focus();
+        triggerElement?.focus();
       }
     };
   }, [isOpen, mounted, closeOnEscape, closeDialog]);

@@ -1,4 +1,6 @@
 
+"use client";
+
 import * as React from "react";
 
 export type PaginationSize = "sm" | "default" | "lg";
