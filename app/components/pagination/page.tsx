@@ -86,19 +86,22 @@ export default function PaginationPage() {
 
           <section className="button-doc-section">
             <h2>Installation</h2>
-            <p>Install the Pagination component using the CLI.</p>
+            <p>
+              The CLI package is private. Follow the{" "}
+              <a href="/installation">local installation guide</a> first.
+            </p>
 
             <div className="pagination-doc-code">
               <div className="pagination-doc-code-top">
                 <span>Terminal</span>
                 <button onClick={() => copyCode(
-                  "npx fakroun-ui@latest add pagination"
+                  "npx fakroun-ui add pagination"
                 )}>
                   {copied ? "Copied!" : "Copy"}
                 </button>
               </div>
               <pre>
-                <code>npx fakroun-ui@latest add pagination</code>
+                <code>npx fakroun-ui add pagination</code>
               </pre>
             </div>
 

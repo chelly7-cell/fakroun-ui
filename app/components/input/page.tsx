@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Input, type InputSize } from "@/components/ui/input";
 import DocsSidebar from "@/components/docs/docs-sidebar";
+import { ComponentPreview } from "@/components/docs/component-doc-primitives";
 function SearchIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -85,27 +86,33 @@ export default function InputPage() {
 
             <div className="input-playground">
               <div className="input-preview">
-                <div className="input-preview-inner">
-                  <Input
-                    label={withLabel ? "Email address" : undefined}
-                    placeholder="name@example.com"
-                    size={size}
-                    disabled={disabled}
-                    description={
-                      withDescription
-                        ? "We will never share your email."
-                        : undefined
-                    }
-                    error={
-                      withError
-                        ? "Please enter a valid email address."
-                        : undefined
-                    }
-                    leftElement={withIcon ? <MailIcon /> : undefined}
-                    value={value}
-                    onChange={(event) => setValue(event.target.value)}
-                  />
-                </div>
+                <ComponentPreview
+                  label="Input playground"
+                  preview={
+                    <div className="input-preview-inner">
+                      <Input
+                        label={withLabel ? "Email address" : undefined}
+                        placeholder="name@example.com"
+                        size={size}
+                        disabled={disabled}
+                        description={
+                          withDescription
+                            ? "We will never share your email."
+                            : undefined
+                        }
+                        error={
+                          withError
+                            ? "Please enter a valid email address."
+                            : undefined
+                        }
+                        leftElement={withIcon ? <MailIcon /> : undefined}
+                        value={value}
+                        onChange={(event) => setValue(event.target.value)}
+                      />
+                    </div>
+                  }
+                  code={generatedCode}
+                />
               </div>
 
               <div className="input-controls">
@@ -152,13 +159,6 @@ export default function InputPage() {
               </div>
             </div>
 
-            <div className="input-code-panel">
-              <div className="input-code-header">
-                <span>Usage</span>
-                <span>TSX</span>
-              </div>
-              <pre><code>{generatedCode}</code></pre>
-            </div>
           </section>
 
           <section className="input-section">

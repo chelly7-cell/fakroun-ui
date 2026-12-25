@@ -222,21 +222,24 @@ export default function DropdownMenuPage() {
 
           <section className="button-doc-section">
             <h2>Installation</h2>
-            <p>Install the Dropdown Menu component using the CLI.</p>
+            <p>
+              The CLI package is private. Follow the{" "}
+              <a href="/installation">local installation guide</a> first.
+            </p>
 
             <div className="dropdown-menu-doc-code">
               <div className="dropdown-menu-doc-code-top">
                 <span>Terminal</span>
                 <button
                   onClick={() =>
-                    copyCode("npx fakroun-ui@latest add dropdown-menu")
+                    copyCode("npx fakroun-ui add dropdown-menu")
                   }
                 >
                   {copied ? "Copied!" : "Copy"}
                 </button>
               </div>
               <pre>
-                <code>npx fakroun-ui@latest add dropdown-menu</code>
+                <code>npx fakroun-ui add dropdown-menu</code>
               </pre>
             </div>
 

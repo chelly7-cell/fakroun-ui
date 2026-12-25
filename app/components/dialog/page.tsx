@@ -3,6 +3,7 @@
 
 import * as React from "react";
 import DocsSidebar from "@/components/docs/docs-sidebar";
+import { ComponentPreview } from "@/components/docs/component-doc-primitives";
 import { Dialog } from "@/components/ui/dialog";
 import type { DialogSize } from "@/components/ui/dialog";
 
@@ -46,42 +47,67 @@ export default function DialogPage() {
 
             <div className="dialog-doc-playground">
               <div className="dialog-doc-preview">
-                <Dialog
-                  trigger="Open dialog"
-                  title="Edit profile"
-                  description="Make changes to your profile information."
-                  size={selectedSize}
-                  showCloseButton={showClose}
-                  closeOnOverlayClick={closeOnOverlay}
-                  closeOnEscape={closeOnEscape}
-                  footer={
-                    <>
-                      <button
-                        type="button"
-                        className="dialog-doc-secondary-button"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        className="dialog-doc-primary-button"
-                      >
-                        Save changes
-                      </button>
-                    </>
+                <ComponentPreview
+                  label="Dialog playground"
+                  preview={
+                    <Dialog
+                      trigger="Open dialog"
+                      title="Edit profile"
+                      description="Make changes to your profile information."
+                      size={selectedSize}
+                      showCloseButton={showClose}
+                      closeOnOverlayClick={closeOnOverlay}
+                      closeOnEscape={closeOnEscape}
+                      footer={
+                        <>
+                          <button
+                            type="button"
+                            className="dialog-doc-secondary-button"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className="dialog-doc-primary-button"
+                          >
+                            Save changes
+                          </button>
+                        </>
+                      }
+                    >
+                      <div className="dialog-doc-form">
+                        <label>
+                          Name
+                          <input defaultValue="Yassine" />
+                        </label>
+                        <label>
+                          Email
+                          <input defaultValue="hello@example.com" />
+                        </label>
+                      </div>
+                    </Dialog>
                   }
-                >
-                  <div className="dialog-doc-form">
-                    <label>
-                      Name
-                      <input defaultValue="Yassine" />
-                    </label>
-                    <label>
-                      Email
-                      <input defaultValue="hello@example.com" />
-                    </label>
-                  </div>
-                </Dialog>
+                  code={`<Dialog
+  trigger="Open dialog"
+  title="Edit profile"
+  description="Make changes to your profile information."
+  size="${selectedSize}"
+  showCloseButton={${showClose}}
+  closeOnOverlayClick={${closeOnOverlay}}
+  closeOnEscape={${closeOnEscape}}
+  footer={
+    <>
+      <button type="button" className="dialog-doc-secondary-button">Cancel</button>
+      <button type="button" className="dialog-doc-primary-button">Save changes</button>
+    </>
+  }
+>
+  <div className="dialog-doc-form">
+    <label>Name<input defaultValue="Yassine" /></label>
+    <label>Email<input defaultValue="hello@example.com" /></label>
+  </div>
+</Dialog>`}
+                />
               </div>
 
               <div className="dialog-doc-controls">

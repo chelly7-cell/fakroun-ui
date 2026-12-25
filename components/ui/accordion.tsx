@@ -88,6 +88,8 @@ const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(
       updateValue(itemValue);
     };
 
+    const generatedId = React.useId();
+
     const handleKeyDown = (
       event: React.KeyboardEvent<HTMLButtonElement>,
       currentIndex: number
@@ -129,13 +131,11 @@ const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(
 
       const nextItem = enabledItems[nextIndex];
       const nextButton = document.getElementById(
-        `fui-accordion-trigger-${nextItem.item.value}`
+        `${generatedId}-trigger-${nextItem.item.value}`
       );
 
       nextButton?.focus();
     };
-
-    const generatedId = React.useId();
 
     return (
       <div
