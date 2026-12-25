@@ -1,22 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  componentCatalog,
+  featuredComponentSlugs,
+} from "@/lib/component-catalog";
 
-const components = [
-  { name: "Button", type: "Actions", href: "/components/button", number: "01" },
-  { name: "Input", type: "Forms", href: "/components/input", number: "02" },
-  { name: "Checkbox", type: "Forms", href: "/components/checkbox", number: "03" },
-  { name: "Switch", type: "Forms", href: "/components/switch", number: "04" },
-  { name: "Select", type: "Forms", href: "/components/select", number: "05" },
-  { name: "Radio Group", type: "Forms", href: "/components/radio-group", number: "06" },
-  { name: "Card", type: "Layout", href: "/components/card", number: "07" },
-  { name: "Badge", type: "Data Display", href: "/components/badge", number: "08" },
-  { name: "Avatar", type: "Data Display", href: "/components/avatar", number: "09" },
-  { name: "Alert", type: "Feedback", href: "/components/alert", number: "10" },
-  { name: "Dialog", type: "Overlay", href: "/components/dialog", number: "11" },
-  { name: "Tooltip", type: "Overlay", href: "/components/tooltip", number: "12" },
-];
+const featuredComponents = featuredComponentSlugs
+  .map((slug) => componentCatalog.find((component) => component.slug === slug))
+  .filter((component) => component !== undefined);
 
 const features = [
   {
@@ -37,7 +30,7 @@ const features = [
     number: "03",
     title: "Developer experience first.",
     description:
-      "Simple APIs, accessible patterns, and a workflow designed to keep you productive.",
+      "Typed APIs, practical examples, and source you can adapt to your project.",
     icon: "↗",
   },
 ];
@@ -90,19 +83,53 @@ function Brand() {
 
 export default function Home() {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [activeTab, setActiveTab] = useState("Preview");
+
+  useEffect(() => {
+    if (!mobileMenu) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileMenu(false);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenu]);
 
   async function copyCommand() {
     try {
       await navigator.clipboard.writeText(
-        "npx fakroun-ui@latest init"
+        "npx fakroun-ui init --yes"
       );
       setCopied(true);
+      setCopyFailed(false);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      setCopied(false);
+      setCopyFailed(true);
+      window.setTimeout(() => setCopyFailed(false), 3000);
     }
+  }
+
+  function handlePreviewTabKeyDown(
+    event: React.KeyboardEvent<HTMLButtonElement>
+  ) {
+    const nextTab =
+      event.key === "ArrowRight" || event.key === "ArrowDown"
+        ? "Code"
+        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+          ? "Preview"
+          : event.key === "Home"
+            ? "Preview"
+            : event.key === "End"
+              ? "Code"
+              : null;
+
+    if (!nextTab) return;
+    event.preventDefault();
+    setActiveTab(nextTab);
+    document.getElementById(`hero-tab-${nextTab.toLowerCase()}`)?.focus();
   }
 
   const closeMenu = () => setMobileMenu(false);
@@ -129,20 +156,24 @@ export default function Home() {
       <header className="navbar">
         <Brand />
 
-        <nav className={mobileMenu ? "nav-links open" : "nav-links"}>
+        <nav
+          id="home-navigation"
+          className={mobileMenu ? "nav-links open" : "nav-links"}
+          aria-label="Main navigation"
+        >
           <a href="#components" onClick={closeMenu}>Components</a>
           <a href="#features" onClick={closeMenu}>Features</a>
-          <a href="#installation" onClick={closeMenu}>Installation</a>
+          <Link href="/installation" onClick={closeMenu}>Installation</Link>
           <a href="#about" onClick={closeMenu}>About</a>
         </nav>
 
         <div className="nav-right">
           <a
-            href="https://github.com/chelly7-cell"
+            href="https://github.com/chelly7-cell/fakroun-ui"
             target="_blank"
             rel="noreferrer"
             className="github-link"
-            aria-label="GitHub"
+            aria-label="Fakroun UI on GitHub (opens in a new tab)"
           >
             <Icon name="github" size={19} />
           </a>
@@ -153,9 +184,11 @@ export default function Home() {
         </div>
 
         <button
+          type="button"
           className="mobile-menu"
-          onClick={() => setMobileMenu(!mobileMenu)}
-          aria-label="Toggle navigation"
+          onClick={() => setMobileMenu((open) => !open)}
+          aria-label={mobileMenu ? "Close navigation" : "Open navigation"}
+          aria-controls="home-navigation"
           aria-expanded={mobileMenu}
         >
           <Icon name={mobileMenu ? "close" : "menu"} size={21} />
@@ -209,7 +242,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Interactive-looking component preview */}
+        {/* Decorative component preview */}
 
         <div className="hero-preview">
           <div className="preview-window">
@@ -223,17 +256,22 @@ export default function Home() {
                 fakroun-ui / components
               </span>
 
-              <span className="window-live">
-                <span /> LIVE
-              </span>
+              <span className="window-live">COMPONENT PREVIEW</span>
             </div>
 
-            <div className="preview-tabs">
+            <div className="preview-tabs" role="tablist" aria-label="Component example">
               {["Preview", "Code"].map((tab) => (
                 <button
                   key={tab}
                   className={activeTab === tab ? "active" : ""}
+                  type="button"
+                  id={`hero-tab-${tab.toLowerCase()}`}
+                  role="tab"
+                  aria-selected={activeTab === tab}
+                  tabIndex={activeTab === tab ? 0 : -1}
+                  aria-controls="hero-preview-panel"
                   onClick={() => setActiveTab(tab)}
+                  onKeyDown={handlePreviewTabKeyDown}
                 >
                   {tab}
                 </button>
@@ -241,7 +279,12 @@ export default function Home() {
             </div>
 
             {activeTab === "Preview" ? (
-              <div className="preview-body">
+              <div
+                className="preview-body"
+                id="hero-preview-panel"
+                role="tabpanel"
+                aria-labelledby={`hero-tab-${activeTab.toLowerCase()}`}
+              >
 
                 <div className="preview-heading">
                   <span className="preview-small">COMPONENT / 001</span>
@@ -249,16 +292,16 @@ export default function Home() {
                 </div>
 
                 <h3>Buttons that feel right.</h3>
-                <p>Simple, accessible, and ready to use.</p>
+                <p>Explore the documented component API.</p>
 
-                <div className="preview-buttons">
-                  <button className="demo-primary">
+                <div className="preview-buttons" aria-hidden="true">
+                  <span className="demo-primary">
                     Continue <Icon name="arrow" size={13} />
-                  </button>
-                  <button className="demo-secondary">Secondary</button>
-                  <button className="demo-icon">
+                  </span>
+                  <span className="demo-secondary">Secondary</span>
+                  <span className="demo-icon">
                     <Icon name="sparkles" size={16} />
-                  </button>
+                  </span>
                 </div>
 
                 <div className="preview-divider" />
@@ -288,7 +331,12 @@ export default function Home() {
                 </div>
               </div>
             ) : (
-              <div className="preview-code">
+              <div
+                className="preview-code"
+                id="hero-preview-panel"
+                role="tabpanel"
+                aria-labelledby={`hero-tab-${activeTab.toLowerCase()}`}
+              >
                 <span className="code-muted">{"// Your next component"}</span>
                 <p><span className="code-purple">import</span> {"{ Button }"} <span className="code-purple">from</span> <span className="code-green">&quot;@/components/ui/button&quot;</span>;</p>
                 <br />
@@ -329,12 +377,16 @@ export default function Home() {
 
       {/* Components */}
 
-      <section className="components-section section" id="components">
+      <section
+        className="components-section section"
+        id="components"
+        aria-labelledby="home-components-heading"
+      >
 
         <div className="section-heading">
           <div>
             <span className="eyebrow">THE COMPONENT LIBRARY / 001</span>
-            <h2>
+            <h2 id="home-components-heading">
               Everything starts
               <br />
               with a component<span className="gradient-text">.</span>
@@ -343,37 +395,36 @@ export default function Home() {
 
           <div className="section-heading-right">
             <p>
-              The building blocks of great interfaces.
-              Carefully crafted, easy to customize,
-              and ready to become part of your next project.
+              Browse live examples and read the API documentation for
+              components available in the source today.
             </p>
 
-            <a href="/components" className="text-link">
+            <Link href="/components" className="text-link">
               Browse all components <Icon name="arrow" size={14} />
-            </a>
+            </Link>
           </div>
         </div>
 
         <div className="component-grid">
-          {components.map((component) => (
-            <a
-              href={component.href}
+          {featuredComponents.map((component, index) => (
+            <Link
+              href={`/components/${component.slug}`}
               className="component-card"
-              key={component.name}
+              key={component.slug}
             >
               <div className="component-card-top">
-                <span>{component.number} / {component.type}</span>
+                <span>{String(index + 1).padStart(2, "0")} / {component.category}</span>
                 <Icon name="arrow" size={15} />
               </div>
 
-              <div className="component-demo">
+              <div className="component-demo" aria-hidden="true">
 
                 {component.name === "Button" && (
                   <div className="button-demo">
-                    <button className="demo-primary">
+                    <span className="demo-primary">
                       Continue <Icon name="arrow" size={13} />
-                    </button>
-                    <button className="demo-secondary">Cancel</button>
+                    </span>
+                    <span className="demo-secondary">Cancel</span>
                   </div>
                 )}
 
@@ -399,21 +450,6 @@ export default function Home() {
                   </div>
                 )}
 
-                {component.name === "Select" && (
-                  <div className="select-demo">
-                    <span>Select an option</span>
-                    <span>⌄</span>
-                  </div>
-                )}
-
-                {component.name === "Radio Group" && (
-                  <div className="form-demo radio-demo">
-                    <span className="fake-radio selected"><i /></span>
-                    <span>Option one</span>
-                    <span className="fake-radio" />
-                  </div>
-                )}
-
                 {component.name === "Card" && (
                   <div className="mini-card">
                     <div className="mini-card-icon"><Icon name="sparkles" /></div>
@@ -422,38 +458,18 @@ export default function Home() {
                   </div>
                 )}
 
-                {component.name === "Badge" && (
-                  <div className="badge-demo">
-                    <span className="status-badge">● Active</span>
-                    <span className="outline-badge">Default</span>
-                  </div>
-                )}
-
-                {component.name === "Avatar" && (
-                  <div className="avatar-demo">
-                    <span>FC</span><span>UI</span><span>DS</span><span>+4</span>
-                  </div>
-                )}
-
-                {component.name === "Alert" && (
-                  <div className="mini-alert">
-                    <span>✳</span>
-                    <div><strong>All good!</strong><small>Changes saved.</small></div>
+                {component.name === "Accordion" && (
+                  <div className="mini-card">
+                    <strong>Account settings</strong>
+                    <span>Expandable content sections.</span>
                   </div>
                 )}
 
                 {component.name === "Dialog" && (
                   <div className="mini-dialog">
-                    <strong>Confirm action</strong>
-                    <span>Are you sure?</span>
+                    <strong>Confirm changes</strong>
+                    <span>Review before continuing.</span>
                     <div><i /> <i /></div>
-                  </div>
-                )}
-
-                {component.name === "Tooltip" && (
-                  <div className="tooltip-demo">
-                    <span>Hover me</span>
-                    <div>Helpful information</div>
                   </div>
                 )}
 
@@ -465,15 +481,15 @@ export default function Home() {
                   View component <Icon name="arrow" size={13} />
                 </span>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
 
         <div className="components-more">
-          <span>And we&apos;re just getting started.</span>
-          <a href="/components">
+          <span>{componentCatalog.length} documented components available.</span>
+          <Link href="/components">
             Explore the library <Icon name="arrow" size={14} />
-          </a>
+          </Link>
         </div>
       </section>
 
@@ -533,25 +549,34 @@ export default function Home() {
           </h2>
 
           <p>
-            Get started with Fakroun UI and create something
-            exceptional. Your next great interface is just
-            a few steps away.
+            The CLI package is private. Build and install its local tarball
+            before running the initialization command.
           </p>
 
           <div className="install-command">
             <span className="terminal-dollar">$</span>
-            <code>npx fakroun-ui@latest init</code>
+            <code>npx fakroun-ui init --yes</code>
 
-            <button onClick={copyCommand} aria-label="Copy installation command">
+            <button
+              type="button"
+              onClick={copyCommand}
+              aria-label="Copy CLI initialization command"
+            >
               {copied ? <Icon name="check" /> : <Icon name="copy" />}
               {copied ? "Copied!" : "Copy"}
             </button>
           </div>
+          <span className="install-copy-status" role="status" aria-live="polite">
+            {copyFailed ? "Clipboard access failed. Copy the command manually." : ""}
+          </span>
 
           <span className="install-note">
             <span className="note-dot" />
-            CLI installation preview. Package availability is not yet guaranteed.
+            npm distribution is not enabled. The installation guide explains the local tarball workflow.
           </span>
+          <Link href="/installation" className="install-guide-link">
+            View installation steps <Icon name="arrow" size={14} />
+          </Link>
         </div>
       </section>
 
@@ -571,7 +596,7 @@ export default function Home() {
             </p>
 
             <a
-              href="https://github.com/chelly7-cell"
+              href="https://github.com/chelly7-cell/fakroun-ui"
               target="_blank"
               rel="noreferrer"
               className="footer-social"
@@ -585,22 +610,28 @@ export default function Home() {
 
             <div>
               <strong>Explore</strong>
-              <a href="/components">Components</a>
+              <Link href="/components">Components</Link>
               <a href="#features">Features</a>
               <a href="#installation">Installation</a>
             </div>
 
             <div>
               <strong>Components</strong>
-              <a href="/components/button">Button</a>
-              <a href="/components/input">Input</a>
-              <a href="/components/dialog">Dialog</a>
+              <Link href="/components/button">Button</Link>
+              <Link href="/components/input">Input</Link>
+              <Link href="/components/dialog">Dialog</Link>
             </div>
 
             <div>
               <strong>Community</strong>
-              <a href="https://github.com/chelly7-cell" target="_blank" rel="noreferrer">GitHub</a>
-              <a href="#about">About Fakroun UI</a>
+              <a
+                href="https://github.com/chelly7-cell/fakroun-ui"
+                target="_blank"
+                rel="noreferrer"
+              >
+                GitHub
+              </a>
+              <Link href="#about">About Fakroun UI</Link>
             </div>
 
           </div>

@@ -34,7 +34,7 @@ function validComponent() {
     description: "A button for user actions.",
     clientComponent: false,
     dependencies: {},
-    peerDependencies: {},
+    peerDependencies: { react: REACT_COMPATIBILITY_RANGE },
     registryDependencies: [],
     resources: [],
     files: [validFile()],
@@ -153,12 +153,19 @@ test("enforces the React 18 and 19 compatibility policy", () => {
 test("requires React DOM peer dependencies to cover the full React policy", () => {
   const descriptor = {
     ...validComponent(),
-    peerDependencies: { "react-dom": ">=18.0.0 <20.0.0" },
+    peerDependencies: {
+      react: REACT_COMPATIBILITY_RANGE,
+      "react-dom": REACT_COMPATIBILITY_RANGE,
+    },
   };
 
   assert.equal(
     parseRegistryComponent(descriptor).peerDependencies["react-dom"],
     ">=18.0.0 <20.0.0"
+  );
+  assert.equal(
+    parseRegistryComponent(validComponent()).peerDependencies.react,
+    REACT_COMPATIBILITY_RANGE
   );
   assert.throws(
     () =>
@@ -179,10 +186,18 @@ test("requires React DOM peer dependencies to cover the full React policy", () =
   assert.throws(
     () =>
       parseRegistryComponent({
-        ...descriptor,
-        peerDependencies: { react: REACT_COMPATIBILITY_RANGE },
+        ...validComponent(),
+        peerDependencies: {},
       }),
-    /React compatibility is defined by the registry-wide policy/
+    /component\.peerDependencies\.react: expected the registry compatibility range/
+  );
+  assert.throws(
+    () =>
+      parseRegistryComponent({
+        ...validComponent(),
+        peerDependencies: { react: "^18.0.0" },
+      }),
+    /range must equal the registry compatibility policy/
   );
 
   for (const range of [
@@ -195,7 +210,10 @@ test("requires React DOM peer dependencies to cover the full React policy", () =
       () =>
         parseRegistryComponent({
           ...validComponent(),
-          peerDependencies: { "react-dom": range },
+          peerDependencies: {
+            react: REACT_COMPATIBILITY_RANGE,
+            "react-dom": range,
+          },
         }),
       /range must cover exactly the supported React compatibility range/,
       `expected incompatible React DOM range to be rejected: ${range}`
@@ -205,7 +223,10 @@ test("requires React DOM peer dependencies to cover the full React policy", () =
     () =>
       parseRegistryComponent({
         ...validComponent(),
-        peerDependencies: { "react-dom": "not-a-range" },
+        peerDependencies: {
+          react: REACT_COMPATIBILITY_RANGE,
+          "react-dom": "not-a-range",
+        },
       }),
     /component\.peerDependencies\.react-dom: expected a valid semantic version range/
   );
@@ -507,7 +528,7 @@ test("rejects unsafe descriptor and file paths", () => {
   );
 });
 
-test("accepts canonical padded and unpadded SHA-256 SRI values", () => {
+test("accepts canonical SHA-256 SRI values", () => {
   const padded = validComponent();
   const unpadded = validComponent();
   unpadded.files[0].integrity = validIntegrity.replace(/=$/, "");
@@ -525,6 +546,7 @@ test("rejects malformed, non-canonical, and missing SHA-256 integrity values", (
     "sha256-not-base64",
     `sha256-${"B".repeat(43)}`,
     `sha256-${"a".repeat(44)}`,
+    `sha256-${Buffer.alloc(31).toString("base64")}`,
     "sha256-",
     undefined,
   ];

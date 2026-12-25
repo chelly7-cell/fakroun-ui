@@ -87,19 +87,22 @@ export default function BreadcrumbPage() {
 
           <section className="button-doc-section">
             <h2>Installation</h2>
-            <p>Install the Breadcrumb component using the CLI.</p>
+            <p>
+              The CLI package is private. Follow the{" "}
+              <a href="/installation">local installation guide</a> first.
+            </p>
 
             <div className="breadcrumb-doc-code">
               <div className="breadcrumb-doc-code-top">
                 <span>Terminal</span>
                 <button onClick={() => copyCode(
-                  "npx fakroun-ui@latest add breadcrumb"
+                  "npx fakroun-ui add breadcrumb"
                 )}>
                   {copied ? "Copied!" : "Copy"}
                 </button>
               </div>
               <pre>
-                <code>npx fakroun-ui@latest add breadcrumb</code>
+                <code>npx fakroun-ui add breadcrumb</code>
               </pre>
             </div>
 

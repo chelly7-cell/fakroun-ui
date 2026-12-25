@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fakroun UI configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "registry",
+    "language",
+    "framework",
+    "paths"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "registry": {
+      "const": "bundled"
+    },
+    "language": {
+      "enum": ["typescript", "javascript"]
+    },
+    "framework": {
+      "enum": ["nextjs", "react"]
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["components", "ui", "styles"],
+      "properties": {
+        "components": {
+          "$ref": "#/$defs/projectPath"
+        },
+        "ui": {
+          "$ref": "#/$defs/projectPath"
+        },
+        "styles": {
+          "$ref": "#/$defs/projectPath"
+        },
+        "cssEntry": {
+          "$ref": "#/$defs/projectPath"
+        }
+      }
+    },
+    "aliases": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "$ref": "#/$defs/moduleAlias"
+        },
+        "ui": {
+          "$ref": "#/$defs/moduleAlias"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "projectPath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!\\s+$)(?!/)(?!.*\\\\)(?!.*//)(?!.*\\/$)(?!.*[<>:\"|?*\\u0000-\\u001F])(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*(?:^|/)[^/]*[. ](?:/|$))(?!.*(?:^|/)(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:\\.[^/]*)?(?:/|$))[\\s\\S]+$"
+    },
+    "moduleAlias": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!@[A-Za-z0-9_$#@~.-]*$)[A-Za-z0-9_$#@~-][A-Za-z0-9_$#@~.-]*(?:/[A-Za-z0-9_$#@~-][A-Za-z0-9_$#@~.-]*)*(?:/\\*)?$"
+    }
+  }
+}

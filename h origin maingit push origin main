@@ -1,0 +1,30 @@
+[33mf33137d[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m feat: add registry schema v2 foundation
+ .github/copilot-instructions.md            |  82 [32m+++[m
+ app/components/aspect-ratio/page.tsx       |   2 [32m+[m[31m-[m
+ app/components/card/page.tsx               |   2 [32m+[m[31m-[m
+ app/components/dialog/page.tsx             |   2 [32m+[m[31m-[m
+ app/components/radio-group/page.tsx        |   2 [32m+[m[31m-[m
+ app/components/separator/page.tsx          |   2 [32m+[m[31m-[m
+ app/components/tabs/page.tsx               |   2 [32m+[m[31m-[m
+ app/globals.css                            | 589 [32m++++++++++++[m[31m---------[m
+ app/page.tsx                               |  11 [32m+[m[31m-[m
+ components/ui/accordion.tsx                |   2 [32m+[m
+ components/ui/alert.tsx                    |   2 [32m+[m
+ components/ui/card.tsx                     |  20 [32m+[m[31m-[m
+ components/ui/dialog.tsx                   |  17 [32m+[m[31m-[m
+ components/ui/dropdown-menu.tsx            |  13 [32m+[m[31m-[m
+ components/ui/pagination.tsx               |   2 [32m+[m
+ components/ui/tabs.tsx                     |   2 [32m+[m
+ components/ui/toast.tsx                    |   6 [32m+[m[31m-[m
+ package-lock.json                          |  20 [32m+[m[31m-[m
+ package.json                               |   1 [32m+[m
+ packages/cli/.gitignore                    |   3 [32m+[m
+ packages/cli/package-lock.json             |  70 [32m+++[m
+ packages/cli/package.json                  |  20 [32m+[m
+ packages/cli/src/project/config-schema.ts  | 280 [32m++++++++++[m
+ packages/cli/src/registry/schema.ts        | 817 [32m+++++++++++++++++++++++++++++[m
+ packages/cli/tests/config-schema.test.ts   | 121 [32m+++++[m
+ packages/cli/tests/registry-schema.test.ts | 603 [32m+++++++++++++++++++++[m
+ packages/cli/tsconfig.json                 |  19 [32m+[m
+ packages/cli/tsconfig.tests.json           |  10 [32m+[m
+ 28 files changed, 2431 insertions(+), 291 deletions(-)

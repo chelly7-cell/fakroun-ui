@@ -151,6 +151,20 @@ export function isSupportedReactVersion(version: string): boolean {
   );
 }
 
+export function isValidSha256Integrity(value: unknown): value is string {
+  if (typeof value !== "string" || !value.startsWith("sha256-")) return false;
+  const encodedDigest = value.slice("sha256-".length);
+  if (!integrityPattern.test(encodedDigest)) return false;
+
+  const decodedDigest = Buffer.from(encodedDigest, "base64");
+  const canonicalPadded = decodedDigest.toString("base64");
+  return (
+    decodedDigest.length === 32 &&
+    (encodedDigest === canonicalPadded ||
+      encodedDigest === canonicalPadded.replace(/=$/, ""))
+  );
+}
+
 /**
  * Validates only the lexical form of a POSIX-style relative path. The file
  * writer must separately enforce filesystem containment and symlink safety.
@@ -265,15 +279,7 @@ function requireIntegrity(value: unknown, path: string): string {
     );
   }
 
-  const decodedDigest = Buffer.from(encodedDigest, "base64");
-  const canonicalPadded = decodedDigest.toString("base64");
-  const canonicalUnpadded = canonicalPadded.replace(/=$/, "");
-
-  if (
-    decodedDigest.length !== 32 ||
-    (encodedDigest !== canonicalPadded &&
-      encodedDigest !== canonicalUnpadded)
-  ) {
+  if (!isValidSha256Integrity(integrity)) {
     throw new RegistrySchemaError(
       path,
       "digest must be canonical Base64 for exactly 32 bytes"
@@ -402,14 +408,17 @@ function parseDependencyMap(
       );
     }
 
-    if (dependencyKind === "peer dependency" && normalizedName === "react") {
+    const range = requireSemverRange(rawRange, `${path}.${name}`);
+    if (
+      dependencyKind === "peer dependency" &&
+      normalizedName === "react" &&
+      range !== REACT_COMPATIBILITY_RANGE
+    ) {
       throw new RegistrySchemaError(
         `${path}.${name}`,
-        "React compatibility is defined by the registry-wide policy"
+        `range must equal the registry compatibility policy "${REACT_COMPATIBILITY_RANGE}"`
       );
     }
-
-    const range = requireSemverRange(rawRange, `${path}.${name}`);
     if (
       dependencyKind === "peer dependency" &&
       normalizedName === "react-dom" &&
@@ -555,6 +564,23 @@ export function parseRegistryComponent(
     );
   }
 
+  const dependencies = parseDependencyMap(
+    record.dependencies,
+    "component.dependencies",
+    "dependency"
+  );
+  const peerDependencies = parseDependencyMap(
+    record.peerDependencies,
+    "component.peerDependencies",
+    "peer dependency"
+  );
+  if (peerDependencies.react !== REACT_COMPATIBILITY_RANGE) {
+    throw new RegistrySchemaError(
+      "component.peerDependencies.react",
+      `expected the registry compatibility range "${REACT_COMPATIBILITY_RANGE}"`
+    );
+  }
+
   return {
     schemaVersion,
     id,
@@ -563,16 +589,8 @@ export function parseRegistryComponent(
     version: requireVersion(record.version, "component.version"),
     description: requireString(record.description, "component.description"),
     clientComponent: record.clientComponent,
-    dependencies: parseDependencyMap(
-      record.dependencies,
-      "component.dependencies",
-      "dependency"
-    ),
-    peerDependencies: parseDependencyMap(
-      record.peerDependencies,
-      "component.peerDependencies",
-      "peer dependency"
-    ),
+    dependencies,
+    peerDependencies,
     registryDependencies: requireRegistryIdArray(
       record.registryDependencies,
       "component.registryDependencies",

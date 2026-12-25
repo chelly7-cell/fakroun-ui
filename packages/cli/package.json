@@ -4,10 +4,18 @@
   "private": true,
   "description": "CLI for initializing Fakroun UI and installing components",
   "type": "module",
+  "files": [
+    "README.md",
+    "schema.json",
+    "dist/"
+  ],
+  "bin": {
+    "fakroun-ui": "./dist/cli.js"
+  },
   "scripts": {
-    "build": "tsc --project tsconfig.json",
+    "build": "tsc --project tsconfig.json && node scripts/build-registry.mjs",
     "typecheck": "tsc --project tsconfig.json --noEmit",
-    "test": "tsc --project tsconfig.tests.json && node --test dist-tests/tests/config-schema.test.js dist-tests/tests/registry-schema.test.js"
+    "test": "npm run build && tsc --project tsconfig.tests.json && node --test dist-tests/tests/config-schema.test.js dist-tests/tests/config-json-schema.test.js dist-tests/tests/manifest-schema.test.js dist-tests/tests/package-contents.test.js dist-tests/tests/registry-schema.test.js dist-tests/tests/registry-loader.test.js dist-tests/tests/project-detect.test.js dist-tests/tests/cli-workflow.test.js"
   },
   "dependencies": {
     "semver": "^7.8.6"
@@ -15,6 +23,7 @@
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/semver": "^7.7.1",
+    "ajv": "^8.20.0",
     "typescript": "^5.0.0"
   }
 }

@@ -67,12 +67,12 @@ const items = [
   {
     value: "item-1",
     title: "Getting started",
-    content: <p>Your content goes here.</p>,
+    content: <p>Use this panel to share a concise answer or explanation.</p>,
   },
   {
     value: "item-2",
     title: "Installation",
-    content: <p>Installation instructions go here.</p>,
+    content: <p>Install the local CLI package before adding a component.</p>,
   },
 ];
 
@@ -80,7 +80,7 @@ export default function Example() {
   return <Accordion items={items} />;
 }`;
 
-const installationCode = `npx fakroun-ui@latest add accordion`;
+const installationCode = `npx fakroun-ui add accordion`;
 
 export default function AccordionPage() {
   const [type, setType] = React.useState<AccordionType>("single");
@@ -139,7 +139,10 @@ export default function AccordionPage() {
 
           <section className="button-doc-section">
             <h2>Installation</h2>
-            <p>Install the Accordion component using the CLI.</p>
+            <p>
+              The CLI package is private. Follow the{" "}
+              <a href="/installation">local installation guide</a> first.
+            </p>
 
             <div className="accordion-doc-code">
               <div className="accordion-doc-code-top">

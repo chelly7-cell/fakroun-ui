@@ -1,118 +1,135 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import { componentCatalog } from "@/lib/component-catalog";
 
 const groups = [
-  {
-    title: "ACTIONS",
-    items: [
-      { name: "Button", href: "/components/button" },
-      { name: "Button Group", href: "/components/button-group" },
-    ],
-  },
-  {
-    title: "FORMS",
-    items: [
-      { name: "Input", href: "/components/input" },
-      { name: "Textarea", href: "/components/textarea" },
-      { name: "Checkbox", href: "/components/checkbox" },
-      { name: "Switch", href: "/components/switch" },
-      { name: "Select", href: "/components/select" },
-      { name: "Radio Group", href: "/components/radio-group" },
-    ],
-  },
-  {
-    title: "LAYOUT",
-    items: [
-      { name: "Card", href: "/components/card" },
-      { name: "Separator", href: "/components/separator" },
-      { name: "Aspect Ratio", href: "/components/aspect-ratio" },
-      { name: "Tabs", href: "/components/tabs" },
-      { name: "Accordion", href: "/components/accordion" },
-    ],
-  },
-  {
-    title: "NAVIGATION",
-    items: [
-      { name: "Breadcrumb", href: "/components/breadcrumb" },
-      { name: "Pagination", href: "/components/pagination" },
-      { name: "Dropdown Menu", href: "/components/dropdown-menu" },
-    ],
-  },
-  {
-    title: "FEEDBACK",
-    items: [
-      { name: "Alert", href: "/components/alert" },
-      { name: "Toast", href: "/components/toast" },
-      { name: "Progress", href: "/components/progress" },
-      { name: "Tooltip", href: "/components/tooltip" },
-      { name: "Dialog", href: "/components/dialog" },
-    ],
-  },
-  {
-    title: "DATA DISPLAY",
-    items: [
-      { name: "Badge", href: "/components/badge" },
-      { name: "Avatar", href: "/components/avatar" },
-      { name: "Table", href: "/components/table" },
-      { name: "Skeleton", href: "/components/skeleton" },
-    ],
-  },
+  { title: "ACTIONS", category: "Actions" },
+  { title: "FORMS", category: "Forms" },
+  { title: "LAYOUT", category: "Layout" },
+  { title: "NAVIGATION", category: "Navigation" },
+  { title: "FEEDBACK", category: "Feedback" },
+  { title: "OVERLAYS", category: "Overlay" },
 ];
 
 export default function DocsSidebar() {
   const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const sidebarId = `fui-docs-sidebar-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileOpen(false);
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileOpen]);
+
+  function closeMenu() {
+    setMobileOpen(false);
+  }
 
   return (
-    <aside className="fui-docs-sidebar">
-      <Link href="/components" className="fui-docs-brand">
-        <span className="fui-docs-brand-icon">F</span>
-        <span>
-          fakroun<span className="fui-docs-brand-muted">/ui</span>
-        </span>
-      </Link>
+    <>
+      <button
+        className="fui-docs-mobile-toggle"
+        type="button"
+        aria-controls={sidebarId}
+        aria-expanded={mobileOpen}
+        aria-label={mobileOpen ? "Close documentation navigation" : "Open documentation navigation"}
+        onClick={() => setMobileOpen((open) => !open)}
+      >
+        {mobileOpen ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
+        {mobileOpen ? "Close menu" : "Browse docs"}
+      </button>
 
-      <nav className="fui-docs-navigation">
-        <div className="fui-docs-nav-group">
-          <span className="fui-docs-nav-heading">GETTING STARTED</span>
-          <Link href="/docs" className="fui-docs-nav-link">
-            Introduction
-          </Link>
-          <Link href="/installation" className="fui-docs-nav-link">
-            Installation
-          </Link>
-        </div>
+      {mobileOpen && (
+        <button
+          className="fui-docs-backdrop"
+          type="button"
+          aria-label="Close documentation navigation"
+          onClick={closeMenu}
+        />
+      )}
 
-        {groups.map((group) => (
-          <div className="fui-docs-nav-group" key={group.title}>
-            <span className="fui-docs-nav-heading">{group.title}</span>
+      <aside
+        id={sidebarId}
+        className={`fui-docs-sidebar${mobileOpen ? " mobile-open" : ""}`}
+        aria-label="Documentation navigation"
+      >
+        <Link href="/" className="fui-docs-brand" onClick={closeMenu}>
+          <span className="fui-docs-brand-icon">F</span>
+          <span>
+            fakroun<span className="fui-docs-brand-muted">/ui</span>
+          </span>
+        </Link>
 
-            {group.items.map((item) => {
+        <nav className="fui-docs-navigation" id="fui-docs-navigation">
+          <div className="fui-docs-nav-group">
+            <span className="fui-docs-nav-heading">GETTING STARTED</span>
+            {[
+              { label: "Introduction", href: "/docs" },
+              { label: "Installation", href: "/installation" },
+            ].map((item) => {
               const active = pathname === item.href;
-
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`fui-docs-nav-link ${active ? "active" : ""}`}
+                  className={`fui-docs-nav-link${active ? " active" : ""}`}
                   aria-current={active ? "page" : undefined}
+                  onClick={closeMenu}
                 >
-                  {item.name}
+                  {item.label}
                   {active && <span className="fui-docs-nav-status" />}
                 </Link>
               );
             })}
           </div>
-        ))}
-      </nav>
 
-      <div className="fui-docs-sidebar-footer">
-        <strong>FAKROUN UI</strong>
-        <span>Beautiful components. Built with intention.</span>
-        <span className="fui-docs-footer-version">v0.1.0</span>
-      </div>
-    </aside>
+          {groups.map((group) => (
+            <div className="fui-docs-nav-group" key={group.title}>
+              <span className="fui-docs-nav-heading">{group.title}</span>
+              {componentCatalog
+                .filter((component) => component.category === group.category)
+                .map((component) => {
+                  const href = `/components/${component.slug}`;
+                  const active = pathname === href;
+                  return (
+                    <Link
+                      key={component.slug}
+                      href={href}
+                      className={`fui-docs-nav-link${active ? " active" : ""}`}
+                      aria-current={active ? "page" : undefined}
+                      onClick={closeMenu}
+                    >
+                      {component.name}
+                      {active && <span className="fui-docs-nav-status" />}
+                    </Link>
+                  );
+                })}
+            </div>
+          ))}
+        </nav>
+
+        <div className="fui-docs-sidebar-footer">
+          <strong className="fui-docs-footer-title">FAKROUN UI</strong>
+          <span>Source-first React components.</span>
+          <span className="fui-docs-footer-version">v0.1.0</span>
+        </div>
+      </aside>
+    </>
   );
 }
